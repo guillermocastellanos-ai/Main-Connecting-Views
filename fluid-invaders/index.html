@@ -91,5 +91,6 @@ function start(){cancelAnimationFrame(raf);level=1;score=0;lives=3;weapon=1;shie
 q('#startBtn').addEventListener('click',start);q('#restartBtn').addEventListener('click',start);q('#playAgain').addEventListener('click',start);q('#upgradeGun').addEventListener('click',()=>choose('gun'));q('#upgradeShield').addEventListener('click',()=>choose('shield'));q('#continueBtn').addEventListener('click',next);q('#activateDual').addEventListener('click',activateDual);q('#pauseBtn').addEventListener('click',()=>{if(!running)return;paused=!paused;q('#pauseBtn').textContent=paused?'CONTINUAR':'PAUSA';game.focus()});game.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.key===' ')fire()});game.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});game.addEventListener('pointerdown',e=>{if(!running||paused)return;game.focus();const r=game.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<H*.56)fire();else player.x=Math.max(84,Math.min(W-84,x))});window.addEventListener('resize',size);makeStars();sync();size();
 })();
 </script>
+<!-- deploy-trigger -->
 </body>
 </html>
