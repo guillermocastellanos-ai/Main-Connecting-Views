@@ -1,10 +1,11 @@
-name: Deploy Fluid Invaders to GitHub Pages
+name: Deploy arcade games to GitHub Pages
 
 on:
   push:
     branches: ["main"]
     paths:
       - "fluid-invaders/**"
+      - "despido-express/**"
       - ".github/workflows/fluid-invaders-pages.yml"
   workflow_dispatch:
 
@@ -30,10 +31,15 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload Fluid Invaders site
+      - name: Assemble arcade site
+        run: |
+          mkdir -p _site/despido-express
+          cp -a fluid-invaders/. _site/
+          cp -a despido-express/. _site/despido-express/
+      - name: Upload arcade site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./fluid-invaders
+          path: ./_site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
