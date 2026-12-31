@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proyectos de Guillermo Castellanos</title>
-<meta name="description" content="Accede a Compilado, Fluid Invaders y Dynamic Express desde el directorio de proyectos de Guillermo Castellanos.">
+<meta name="description" content="Accede a Compilado, Fluid Invaders, Dynamic Express y Wet Pixels desde el directorio de proyectos de Guillermo Castellanos.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#172821;--line:#cbd2c8}
@@ -13,12 +13,12 @@ body{margin:0;background:#f6f7f0;color:var(--ink);font:16px/1.55 system-ui,sans-
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;border-bottom:1px solid var(--line);font-size:.92rem;font-weight:650}
 a{color:inherit;text-underline-offset:.2em}
 h1{font:500 clamp(3.2rem,7.8vw,7.2rem)/1 Georgia,serif;letter-spacing:-.07em;margin:clamp(36px,6vw,82px) 0 clamp(25px,3vw,44px)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);padding-bottom:72px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,26px);padding-bottom:72px}
 article{min-width:0}article a{height:100%;display:flex;flex-direction:column;text-decoration:none}
 figure{margin:0;aspect-ratio:1.55;display:grid;place-items:center;overflow:hidden;border:1px solid #14221822;border-radius:4px;background:#d3dec6}
 img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
 .comp img{width:85%;height:auto;transform:rotate(-4deg);box-shadow:0 10px 24px #17282133}
-.arc img{object-fit:fill}.dyn{background:#a6b8a4}.dyn img{object-fit:contain}
+.wet{background:#242738}.wet img{width:60%;height:90%;object-fit:contain;image-rendering:pixelated}.arc img{object-fit:fill}.dyn{background:#a6b8a4}.dyn img{object-fit:contain}
 h2{font:500 clamp(1.7rem,2.4vw,2.35rem)/1.1 Georgia,serif;letter-spacing:-.045em;margin:20px 0 8px}
 p{margin:0 0 22px;color:#46564d;max-width:39ch}
 .action{margin-top:auto;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:650}
@@ -31,6 +31,7 @@ article a:hover .action{text-decoration:underline}article a:hover figure{outline
 <main><h1>Mis proyectos</h1>
 <div class="grid">
 <article><a href="./compilado-web/"><figure class="comp"><img src="portadas/compilado.webp" alt=""></figure><h2>Compilado</h2><p>Explora repositorios de IA y desarrollo, lee noticias en español y guarda tus hallazgos.</p><span class="action">Consultar Compilado <span aria-hidden="true">→</span></span></a></article>
+<article><a href="./wet-pixels/"><figure class="wet"><img src="portadas/wet-pixels.png" alt=""></figure><h2>Wet Pixels</h2><p>Mira cómo sale el vapor de una taza dibujada con píxeles. Pausa la animación para ver qué cambia en cada fotograma.</p><span class="action">Probar Wet Pixels <span aria-hidden="true">→</span></span></a></article>
 <article><a href="./fluid-invaders/"><figure class="arc"><img src="portadas/fluid-invaders.webp" alt=""></figure><h2>Fluid Invaders</h2><p>Pilota tu nave por diez planetas y mejora tus armas y escudos entre misiones.</p><span class="action">Jugar a Fluid Invaders <span aria-hidden="true">→</span></span></a></article>
 <article><a href="./despido-express/"><figure class="dyn"><img src="portadas/dynamic-express.webp" alt=""></figure><h2>Dynamic Express</h2><p>Recorre la oficina en bici y reparte cruasanes. Tienes 90 segundos para llevar el desayuno al equipo.</p><span class="action">Abrir Dynamic Express <span aria-hidden="true">→</span></span></a></article>
 </div></main></div></body></html>

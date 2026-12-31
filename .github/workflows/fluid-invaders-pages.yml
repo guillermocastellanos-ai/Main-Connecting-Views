@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "portadas/**"
       - "compilado-web/**"
+      - "wet-pixels/**"
       - "fluid-invaders/**"
       - "despido-express/**"
       - ".github/workflows/fluid-invaders-pages.yml"
@@ -37,7 +38,7 @@ jobs:
       - name: Assemble project directory
         run: |
           mkdir -p _site
-          cp -a index.html portadas compilado-web fluid-invaders despido-express _site/
+          cp -a index.html portadas compilado-web fluid-invaders despido-express wet-pixels _site/
       - name: Upload project directory
         uses: actions/upload-pages-artifact@v3
         with:
