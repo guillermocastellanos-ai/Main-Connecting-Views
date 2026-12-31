@@ -1,9 +1,12 @@
-name: Deploy arcade games to GitHub Pages
+name: Deploy project directory to GitHub Pages
 
 on:
   push:
     branches: ["main"]
     paths:
+      - "index.html"
+      - "portadas/**"
+      - "compilado-web/**"
       - "fluid-invaders/**"
       - "despido-express/**"
       - ".github/workflows/fluid-invaders-pages.yml"
@@ -31,12 +34,11 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Assemble arcade site
+      - name: Assemble project directory
         run: |
-          mkdir -p _site/despido-express
-          cp -a fluid-invaders/. _site/
-          cp -a despido-express/. _site/despido-express/
-      - name: Upload arcade site
+          mkdir -p _site
+          cp -a index.html portadas compilado-web fluid-invaders despido-express _site/
+      - name: Upload project directory
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site
