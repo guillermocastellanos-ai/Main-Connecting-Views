@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animar mi foto · Wet Pixels</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#141922;color:#f5f2ea;font:16px/1.5 system-ui,sans-serif}main,header{width:min(980px,100%);margin:auto;padding:20px clamp(18px,4vw,48px)}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #48505d}a{color:#c3dfca}h1{font:500 clamp(2.4rem,7vw,4.6rem)/1.07 Georgia,serif;letter-spacing:-.045em;margin:28px 0 12px}.intro{color:#c2c9d1;max-width:60ch;margin:0 0 28px}.layout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.8fr);gap:24px;align-items:start}.controls{display:grid;gap:14px}label,legend{font-weight:650}select,input,button{font:inherit}input[type=file]{max-width:100%;width:100%;margin-top:5px}input::file-selector-button,button,select{border:1px solid #677381;border-radius:6px;padding:8px 11px;background:#232c38;color:#f9f8f2}button,input::file-selector-button,select{cursor:pointer}select{width:100%;margin-top:4px}fieldset{padding:0;border:0;margin:0;display:grid;gap:12px;min-width:0}fieldset:disabled{opacity:.55}.stage{display:grid;place-items:center;min-height:260px;aspect-ratio:4/3;background:#242a39;border-radius:10px;padding:12px;text-align:center}.stage canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0}.stage p{color:#c2c9d1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.primary{background:#bfe1c0;color:#14251e;border-color:#bfe1c0}button:disabled{opacity:.55}#status{font-size:.92rem;color:#c2c9d1}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fad48c;outline-offset:3px}@media(max-width:650px){.layout{grid-template-columns:1fr}.stage{min-height:180px}main{padding-top:6px}}
+</style></head>
+<body><header><strong>Wet Pixels</strong><a href="./">Volver a la demo</a></header><main>
+<h1>Anima tu foto</h1><p class="intro">Convierte una foto en un dibujo de píxeles. Puedes hacerlo flotar o darle un movimiento de onda. Tu foto se queda en este dispositivo.</p>
+<div class="layout"><div class="controls"><label>Elige una imagen<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+<fieldset id="settings" disabled><label>Detalle<select id="detail"><option value="48">Píxel grande</option><option value="96" selected>Medio</option><option value="160">Fino</option></select></label>
+<label>Movimiento<select id="motion"><option value="float">Flotar</option><option value="wave">Ondular</option><option value="still">Sin movimiento</option></select></label></fieldset></div>
+<div><div class="stage"><p id="empty">Aquí verás tu foto transformada.</p><canvas id="screen" hidden aria-label="Vista previa de la foto en píxeles"></canvas></div>
+<div class="actions" id="actions" hidden><button id="pause">Pausar</button><button id="gif" class="primary">Guardar GIF</button><button id="png">Guardar imagen PNG</button></div><p role="status" id="status"></p></div></div></main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const screenCanvas=byId('screen'),ctx=screenCanvas.getContext('2d');
+const source=document.createElement('canvas'),sourceCtx=source.getContext('2d',{willReadFrequently:true});
+const total=24,delay=8,background='#242a39';
+let photo=null,version=0,frame=0,playing=false,timer=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const palette=[[36,42,57]];
+for(let r=0;r<6;r++)for(let g=0;g<7;g++)for(let b=0;b<6;b++)
+ palette.push([Math.round(r*255/5),Math.round(g*255/6),Math.round(b*255/5)]);
+while(palette.length<256)palette.push([0,0,0]);
+function colorIndex(r,g,b){return 1+Math.round(r*5/255)*42+Math.round(g*6/255)*6+Math.round(b*5/255)}
+let indices,margin;
+function pixelate(){
+ const scale=Number(byId('detail').value)/Math.max(photo.naturalWidth,photo.naturalHeight);
+ source.width=Math.max(1,Math.round(photo.naturalWidth*scale));
+ source.height=Math.max(1,Math.round(photo.naturalHeight*scale));
+ sourceCtx.fillStyle=background;sourceCtx.fillRect(0,0,source.width,source.height);
+ sourceCtx.imageSmoothingQuality='high';sourceCtx.drawImage(photo,0,0,source.width,source.height);
+ const rgba=sourceCtx.getImageData(0,0,source.width,source.height).data;
+ indices=new Uint8Array(source.width*source.height);
+ for(let i=0;i<indices.length;i++)indices[i]=colorIndex(rgba[i*4],rgba[i*4+1],rgba[i*4+2]);
+ margin=Math.max(2,Math.round(Math.max(source.width,source.height)*.045));
+ screenCanvas.width=source.width+2*margin;screenCanvas.height=source.height+2*margin;
+}
+function pixels(t){
+ const w=screenCanvas.width,result=new Uint8Array(w*screenCanvas.height);
+ const phase=2*Math.PI*t/total,mode=byId('motion').value;
+ const dy=mode==='float'?Math.round(margin*Math.sin(phase)):0;
+ for(let y=0;y<source.height;y++){
+  const dx=mode==='wave'?Math.round(margin*Math.sin(phase+2*Math.PI*y/source.height)):0;
+  result.set(indices.subarray(y*source.width,(y+1)*source.width),(margin+y+dy)*w+margin+dx);
+ }
+ return result;
+}
+function paint(){
+ const data=pixels(frame),out=ctx.createImageData(screenCanvas.width,screenCanvas.height);
+ for(let i=0;i<data.length;i++){out.data.set(palette[data[i]],i*4);out.data[i*4+3]=255}
+ ctx.putImageData(out,0,0);
+}
+function playback(on){
+ clearInterval(timer);playing=on&&byId('motion').value!=='still';
+ byId('pause').textContent=playing?'Pausar':'Reproducir';byId('pause').hidden=byId('motion').value==='still';byId('gif').hidden=byId('pause').hidden;
+ if(playing)timer=setInterval(()=>{frame=(frame+1)%total;paint()},delay*10);
+}
+byId('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const request=++version,url=URL.createObjectURL(file),img=new Image();
+ byId('status').textContent='Abriendo la imagen…';
+ try{
+  img.src=url;await img.decode();if(request!==version)return;
+  photo=img;frame=0;pixelate();paint();screenCanvas.hidden=false;byId('empty').hidden=true;
+  byId('actions').hidden=false;byId('settings').disabled=false;playback(!reduced.matches);byId('status').textContent='';
+ }catch{if(request===version)byId('status').textContent='No se pudo abrir la imagen. Prueba con un JPG o PNG.'}
+ finally{URL.revokeObjectURL(url)}
+};
+byId('detail').onchange=()=>{pixelate();paint()};
+byId('motion').onchange=()=>{frame=0;paint();playback(!reduced.matches)};
+byId('pause').onclick=()=>playback(!playing);
+function save(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+byId('png').onclick=()=>screenCanvas.toBlob(b=>{if(b)save(b,'mi-foto-en-pixeles.png')});
+function makeGif(){
+ const bytes=[],word=n=>bytes.push(n&255,n>>8),width=screenCanvas.width,height=screenCanvas.height;
+ bytes.push(...new TextEncoder().encode('GIF89a'));word(width);word(height);bytes.push(247,0,0,...palette.flat());
+ bytes.push(33,255,11,...new TextEncoder().encode('NETSCAPE2.0'),3,1,0,0,0);
+ for(let t=0;t<total;t++){
+  bytes.push(33,249,4,0);word(delay);bytes.push(0,0,44);word(0);word(0);word(width);word(height);bytes.push(0,8);
+  const packed=[];let bits=0,count=0;
+  // Reiniciar el diccionario antes de 512 entradas mantiene los códigos GIF en 9 bits.
+  function code(n){bits|=n<<count;count+=9;while(count>=8){packed.push(bits&255);bits>>>=8;count-=8}}
+  const image=pixels(t);
+  for(let i=0;i<image.length;i++){if(i%240===0)code(256);code(image[i])}
+  code(257);if(count)packed.push(bits&255);
+  for(let i=0;i<packed.length;i+=255){const chunk=packed.slice(i,i+255);bytes.push(chunk.length,...chunk)}
+  bytes.push(0);
+ }
+ bytes.push(59);return new Blob([new Uint8Array(bytes)],{type:'image/gif'});
+}
+byId('gif').onclick=()=>save(makeGif(),'mi-foto-animada.gif');
+</script></body></html>
